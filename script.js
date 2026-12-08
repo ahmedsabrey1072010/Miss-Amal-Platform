@@ -1184,14 +1184,18 @@ function inferGradeFromText(text) {
 async function fetchSupabaseData() {
   const { data: p } = await _supabase
     .from('profiles')
-    .select('id, name, username, role, grade, phone, parent_phone, optional_email, avatar_url, device_info, status, failed_attempts, created_at')
+    .select('id, name, username, role, grade, optional_email, avatar_url, device_info, status, failed_attempts, created_at')
     .order('id', { ascending: true });
   if (p) {
     users = p;
     if (currentUser) {
       const freshMe = p.find(x => Number(x.id) === Number(currentUser.id));
       if (freshMe && freshMe.status === 'approved') {
-        currentUser = sanitizeSessionUser(freshMe);
+        currentUser = sanitizeSessionUser({
+          ...freshMe,
+          phone: currentUser.phone,
+          parent_phone: currentUser.parent_phone
+        });
       } else if (freshMe && freshMe.status !== 'approved') {
         logout();
       }
@@ -1200,7 +1204,7 @@ async function fetchSupabaseData() {
 
   const { data: adm } = await _supabase
     .from('admins')
-    .select('id, name, phone, role, status, failed_attempts, avatar_url, device_info, created_at')
+    .select('id, name, role, status, failed_attempts, avatar_url, device_info, created_at')
     .order('id', { ascending: true });
   if (adm) {
     adminsList = adm.map(a => ({ ...a, role: a.role || 'admin' }));
@@ -1215,7 +1219,7 @@ async function fetchSupabaseData() {
 
   const { data: ur } = await _supabase
     .from('unlock_requests')
-    .select('*')
+    .select('id, account_type, name, note, device_info, status, created_at')
     .eq('status', 'pending')
     .order('created_at', { ascending: false });
   if (ur) unlockRequests = ur;
@@ -2207,7 +2211,7 @@ async function submitUnlockRequest(e) {
     return;
   }
 
-  await logAction(`طلب فك قفل حساب (${accountType === 'admin' ? 'أدمن' : 'طالب'}): ${name} - ${phone}`, accountType === 'admin' ? 'admin' : 'student', name);
+  await logAction(`طلب فك قفل حساب (${accountType === 'admin' ? 'أدمن' : 'طالب'}): ${name}`, accountType === 'admin' ? 'admin' : 'student', name);
   e.target.reset();
   unlockRequestModal.hide();
   await fetchSupabaseData();
@@ -2774,14 +2778,16 @@ function loadAdminDashboard() {
 
   const combinedLocked = [
     ...lockedUsersDb.map(lu => ({
+      id: lu.id,
+      sourceTable: 'profiles',
       accountType: lu.role === 'admin' || lu.role === 'assistant_admin' ? 'admin' : 'student',
-      identifier: lu.phone,
       name: lu.name,
       deviceInfo: lu.device_info || '-'
     })),
     ...lockedAdminsDb.map(la => ({
+      id: la.id,
+      sourceTable: 'admins',
       accountType: 'admin',
-      identifier: la.phone,
       name: la.name,
       deviceInfo: la.device_info || '-'
     }))
@@ -2804,7 +2810,7 @@ function loadAdminDashboard() {
   document.getElementById('pendingStudentsBody').innerHTML = pendingStudents.map(u => `
     <tr>
       <td data-label="Name"><strong>${escapeHtml(u.name)}</strong><br><small>${escapeHtml(u.username || '')}</small></td>
-      <td data-label="Info">${escapeHtml(u.grade || '')}<br><small dir="ltr">${escapeHtml(u.phone)}</small><br><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
+      <td data-label="Info">${escapeHtml(u.grade || '')}<br><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
       <td data-label="Action">
         <button type="button" class="btn btn-success btn-sm" onclick="approveUser(${Number(u.id)})">✓</button>
         <button type="button" class="btn btn-danger btn-sm" onclick="deleteUser(${Number(u.id)})">✕</button>
@@ -2815,7 +2821,7 @@ function loadAdminDashboard() {
   document.getElementById('pendingTeachersBody').innerHTML = pendingTeachers.map(u => `
     <tr>
       <td data-label="Name"><strong>${escapeHtml(u.name)}</strong><br><small>${escapeHtml(u.username || '')}</small></td>
-      <td data-label="Phone"><span dir="ltr">${escapeHtml(u.phone)}</span><br><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
+      <td data-label="Device"><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
       <td data-label="Action">
         <button type="button" class="btn btn-success btn-sm" onclick="approveUser(${Number(u.id)})">✓</button>
         <button type="button" class="btn btn-danger btn-sm" onclick="deleteUser(${Number(u.id)})">✕</button>
@@ -2826,7 +2832,7 @@ function loadAdminDashboard() {
   document.getElementById('pendingStaffBody').innerHTML = pendingStaff.map(u => `
     <tr>
       <td data-label="Name"><strong>${escapeHtml(u.name)}</strong> <span class="badge bg-warning text-dark">${escapeHtml(u.grade || u.role)}</span><br><small>${escapeHtml(u.username || '')}</small></td>
-      <td data-label="Phone"><span dir="ltr">${escapeHtml(u.phone)}</span><br><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
+      <td data-label="Device"><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
       <td data-label="Action">
         <button type="button" class="btn btn-success btn-sm" onclick="approveUser(${Number(u.id)})">✓</button>
         <button type="button" class="btn btn-danger btn-sm" onclick="deleteUser(${Number(u.id)})">✕</button>
@@ -2836,10 +2842,10 @@ function loadAdminDashboard() {
 
   document.getElementById('unlockRequestsTableBody').innerHTML = unlockRequests.map(r => `
     <tr>
-      <td data-label="Account"><strong>${escapeHtml(r.name)}</strong><br><small dir="ltr">${escapeHtml(r.phone)}</small> <span class="badge bg-secondary">${escapeHtml(r.account_type)}</span></td>
+      <td data-label="Account"><strong>${escapeHtml(r.name)}</strong> <span class="badge bg-secondary">${escapeHtml(r.account_type)}</span></td>
       <td data-label="Reason"><small>${escapeHtml(r.note)}</small><br><small class="text-info">${escapeHtml(r.device_info || '')}</small></td>
       <td data-label="Action">
-        <button type="button" class="btn btn-success btn-sm" onclick="unlockAccount('${escapeHtml(r.account_type)}', '${escapeHtml(r.phone)}', ${Number(r.id)})">✓</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="unlockByRequestId(${Number(r.id)})">✓</button>
         <button type="button" class="btn btn-outline-danger btn-sm" onclick="dismissUnlockRequest(${Number(r.id)})">✕</button>
       </td>
     </tr>
@@ -2848,14 +2854,14 @@ function loadAdminDashboard() {
   document.getElementById('lockedAccountsTableBody').innerHTML = combinedLocked.map(item => `
     <tr>
       <td data-label="Account"><strong>${escapeHtml(item.name)}</strong> <span class="badge bg-danger">${escapeHtml(item.accountType)}</span></td>
-      <td data-label="Phone"><span dir="ltr">${escapeHtml(item.identifier)}</span><br><small class="text-info">${escapeHtml(item.deviceInfo || '')}</small></td>
-      <td data-label="Action"><button type="button" class="btn btn-success btn-sm fw-bold" onclick="unlockAccount('${escapeHtml(item.accountType)}', '${escapeHtml(item.identifier)}')">✓</button></td>
+      <td data-label="Device"><small class="text-info">${escapeHtml(item.deviceInfo || '-')}</small></td>
+      <td data-label="Action"><button type="button" class="btn btn-success btn-sm fw-bold" onclick="unlockLockedAccount('${escapeHtml(item.sourceTable)}', ${Number(item.id)}, '${escapeHtml(item.name)}')">✓</button></td>
     </tr>
   `).join('') || '<tr><td colspan="3" class="text-center">-</td></tr>';
 
   document.getElementById('approvedStudentsBody').innerHTML = approvedStudents.map(u => `
     <tr>
-      <td data-label="Name"><strong>${escapeHtml(u.name)}</strong><br><small dir="ltr">${escapeHtml(u.phone)}</small></td>
+      <td data-label="Name"><strong>${escapeHtml(u.name)}</strong><br><small>${escapeHtml(u.username || '')}</small></td>
       <td data-label="Grade">${escapeHtml(u.grade || '')}<br><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
       <td data-label="Action"><button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteUser(${Number(u.id)})">✕</button></td>
     </tr>
@@ -2864,22 +2870,22 @@ function loadAdminDashboard() {
   document.getElementById('approvedTeachersBody').innerHTML = approvedTeachers.map(u => `
     <tr>
       <td data-label="Name"><strong>${escapeHtml(u.name)}</strong></td>
-      <td data-label="Phone"><span dir="ltr">${escapeHtml(u.phone)}</span><br><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
+      <td data-label="Device"><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
       <td data-label="Action"><button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteUser(${Number(u.id)})">✕</button></td>
     </tr>
   `).join('') || '<tr><td colspan="3" class="text-center">-</td></tr>';
 
   const cloudAdminsRows = adminsList.map(a => `
     <tr>
-      <td data-label="Name"><strong>${escapeHtml(a.name)}</strong> <span class="badge bg-warning text-dark">Supervisor</span></td>
-      <td data-label="Role"><span dir="ltr">${escapeHtml(a.phone)}</span></td>
+      <td data-label="Name"><strong>${escapeHtml(a.name)}</strong> <span class="badge bg-warning text-dark">${escapeHtml(a.role || 'Supervisor')}</span></td>
+      <td data-label="Role"><small class="text-info">${escapeHtml(a.device_info || '-')}</small></td>
       <td data-label="Action"><span class="badge bg-success">Active</span></td>
     </tr>
   `).join('');
   const staffRows = approvedStaff.map(u => `
     <tr>
       <td data-label="Name"><strong>${escapeHtml(u.name)}</strong> <span class="badge bg-info text-dark">${escapeHtml(u.grade || u.role)}</span></td>
-      <td data-label="Role"><span dir="ltr">${escapeHtml(u.phone)}</span></td>
+      <td data-label="Role"><small class="text-info">${escapeHtml(u.device_info || '-')}</small></td>
       <td data-label="Action"><button type="button" class="btn btn-outline-danger btn-sm" onclick="deleteUser(${Number(u.id)})">✕</button></td>
     </tr>
   `).join('');
@@ -2964,27 +2970,43 @@ function renderAdminGroupedLists() {
   `).join('') || '<p class="small m-0">-</p>';
 }
 
-async function unlockAccount(accountType, identifier, requestId = null) {
-  const cleanId = normalizePhone(identifier);
-  await _supabase
-    .from('profiles')
-    .update({ status: 'approved', failed_attempts: 0 })
-    .eq('phone', cleanId);
+async function unlockByRequestId(requestId) {
+  const { data: req } = await _supabase
+    .from('unlock_requests')
+    .select('id, account_type, name, phone')
+    .eq('id', Number(requestId))
+    .maybeSingle();
 
-  if (accountType === 'admin') {
+  if (req && req.phone) {
+    const cleanPhone = normalizePhone(req.phone);
     await _supabase
-      .from('admins')
+      .from('profiles')
       .update({ status: 'approved', failed_attempts: 0 })
-      .eq('phone', cleanId);
+      .eq('phone', cleanPhone);
+
+    if (req.account_type === 'admin') {
+      await _supabase
+        .from('admins')
+        .update({ status: 'approved', failed_attempts: 0 })
+        .eq('phone', cleanPhone);
+    }
   }
 
-  if (requestId) {
-    await _supabase.from('unlock_requests').update({ status: 'resolved' }).eq('id', Number(requestId));
-  } else {
-    await _supabase.from('unlock_requests').update({ status: 'resolved' }).eq('phone', cleanId).eq('status', 'pending');
-  }
+  await _supabase.from('unlock_requests').update({ status: 'resolved' }).eq('id', Number(requestId));
+  await logAction(`فك قفل الحساب (${(req && req.account_type) || 'user'}): ${(req && req.name) || requestId}`, 'admin', (req && req.name) || '');
+  await fetchSupabaseData();
+  showFormFeedback('adminFormFeedback', t('savedSuccessMsg'), false);
+  showToast(t('savedSuccessMsg'), 'success');
+}
 
-  await logAction(`فك قفل الحساب (${accountType}): ${cleanId}`, 'admin', cleanId);
+async function unlockLockedAccount(sourceTable, id, accountName = '') {
+  const table = sourceTable === 'admins' ? 'admins' : 'profiles';
+  await _supabase
+    .from(table)
+    .update({ status: 'approved', failed_attempts: 0 })
+    .eq('id', Number(id));
+
+  await logAction(`فك قفل الحساب: ${accountName || id}`, 'admin', accountName);
   await fetchSupabaseData();
   showFormFeedback('adminFormFeedback', t('savedSuccessMsg'), false);
   showToast(t('savedSuccessMsg'), 'success');
