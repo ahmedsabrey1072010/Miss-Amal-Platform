@@ -16,19 +16,59 @@
 
   <link rel="icon" type="image/png" href="أيقونة منصة الترجمة والذكاء الاصطناعي – 16 Nov 2026, 6.25 pm_20261116_182526_٠٠٠٠.png">
 
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3b49df">
   <link rel="stylesheet" href="style.css">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body data-theme="light">
+  <div id="academySplashScreen" class="academy-splash-screen" aria-hidden="true">
+    <div class="splash-ambient-glow" aria-hidden="true"></div>
+    <div class="splash-logo-wrap">
+      <div class="splash-emblem-shell">
+        <div class="splash-ring ring-1"></div>
+        <div class="splash-ring ring-2"></div>
+        <div class="splash-emblem">
+          <i class="fa-solid fa-code"></i>
+        </div>
+      </div>
+      <div class="splash-badge">GLOBAL CODE &amp; AI ACADEMY</div>
+      <h2 class="splash-title">أهلاً بك في مستقبل البرمجة والذكاء الاصطناعي</h2>
+      <p class="splash-subtitle" id="splashDynamicGreeting">تعلّم • طبّق • أبدع — جاري تجهيز المنصة لك...</p>
+      <div class="splash-progress-wrap" aria-hidden="true">
+        <div class="splash-progress-fill" id="splashProgressFill"></div>
+      </div>
+      <button type="button" id="splashSkipBtn" class="splash-skip-btn" onclick="dismissAcademySplash()">
+        تخطي <i class="fa-solid fa-forward ms-1"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- OFFLINE STATUS BANNER -->
+  <div id="offlineStatusBanner" class="offline-status-banner" role="alert">
+    <i class="fa-solid fa-wifi"></i>
+    <span>انقطع الاتصال بالإنترنت — يرجى التحقق من الشبكة قبل إرسال أي بيانات</span>
+  </div>
+
+  <button type="button" id="exitFocusBtn" class="btn btn-warning btn-sm rounded-pill fw-bold shadow focus-exit-pill" onclick="toggleStudyFocusMode()"><i class="fa-solid fa-compress me-1"></i> إنهاء وضع التركيز</button>
 
   <div id="globalLoadingOverlay" role="status" aria-live="polite">
-    <div class="spinner-border text-info mb-3" style="width: 3.2rem; height: 3.2rem;"></div>
-    <h5 id="globalLoadingText" class="fw-bold m-0 text-white" data-i18n="loadingText">جاري المعالجة...</h5>
-    <small class="mt-2" style="color: #cbd5e1 !important;" data-i18n="loadingSub">يرجى الانتظار حتى اكتمال العملية</small>
+    <div class="loading-card-glass">
+      <div class="academy-orbit-loader" aria-hidden="true">
+        <div class="orbit-ring outer"></div>
+        <div class="orbit-ring inner"></div>
+        <div class="orbit-core"><i class="fa-solid fa-code"></i></div>
+      </div>
+      <h6 id="globalLoadingText" class="fw-bold m-0 mt-3" data-i18n="loadingText">جاري المعالجة...</h6>
+      <small class="d-block mt-1 text-secondary" data-i18n="loadingSub">يرجى الانتظار حتى اكتمال العملية</small>
+      <div class="loading-progress-track mt-3" aria-hidden="true">
+        <div class="loading-progress-bar"></div>
+      </div>
+    </div>
   </div>
 
   <div id="appToast" role="status" aria-live="polite">
@@ -61,9 +101,11 @@
       <a class="drawer-nav-link" id="nav-booksSection" href="#" onclick="showSection(event, 'booksSection', this)"><i class="fa-solid fa-book-open text-danger" aria-hidden="true"></i><span data-i18n="navBooks">الكتب والملخصات</span></a>
       <a class="drawer-nav-link" id="nav-videosSection" href="#" onclick="showSection(event, 'videosSection', this)"><i class="fa-solid fa-video text-info" aria-hidden="true"></i><span data-i18n="navVideos">الفيديوهات التعليمية</span></a>
       <a class="drawer-nav-link" id="nav-platformsSection" href="#" onclick="showSection(event, 'platformsSection', this)"><i class="fa-solid fa-globe text-warning" aria-hidden="true"></i><span data-i18n="navPlatforms">المنصات التعليمية</span></a>
+      <a class="drawer-nav-link" id="nav-scheduleSection" href="#" onclick="showSection(event, 'scheduleSection', this)"><i class="fa-solid fa-calendar-days text-primary" aria-hidden="true"></i><span>جدول الحصص المباشرة</span></a>
       <a class="drawer-nav-link" id="nav-examsSection" href="#" onclick="showSection(event, 'examsSection', this)"><i class="fa-solid fa-file-pen text-success" aria-hidden="true"></i><span data-i18n="navExams">الامتحانات والأسئلة</span></a>
       <a class="drawer-nav-link" id="nav-forumSection" href="#" onclick="showSection(event, 'forumSection', this)"><i class="fa-solid fa-comments text-success" aria-hidden="true"></i><span data-i18n="navForum">منتدى الطلاب</span></a>
       <a class="drawer-nav-link" id="profileNavItem" style="display: none;" href="#" onclick="showSection(event, 'profileSection', this)"><i class="fa-solid fa-user-gear text-warning" aria-hidden="true"></i><span data-i18n="navProfile">الملف الشخصي</span></a>
+      <a class="drawer-nav-link" id="nav-settingsSection" style="display: none;" href="#" onclick="showSection(event, 'settingsSection', this)"><i class="fa-solid fa-sliders text-primary" aria-hidden="true"></i><span data-i18n="navSettings">الإعدادات والتخصيص</span></a>
     </div>
 
     <div class="drawer-editors-box">
@@ -122,6 +164,14 @@
           <button type="button" class="lang-btn" id="langBtn-ja" onclick="setLanguage('ja')">日本語</button>
         </div>
 
+        <button type="button" class="icon-circle-btn" id="globalSearchTriggerBtn" onclick="openGlobalSearchModal()" aria-label="بحث شامل" title="بحث شامل (Ctrl+K)">
+          <i class="fa-solid fa-magnifying-glass text-primary"></i>
+        </button>
+
+        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-2 fw-bold" id="installPwaBtn" style="display: none; font-size: 0.74rem;" onclick="triggerPwaInstall()">
+          <i class="fa-solid fa-mobile-screen-button"></i> <span class="d-none d-sm-inline">تثبيت التطبيق</span>
+        </button>
+
         <div id="notificationContainer">
           <button type="button" class="icon-circle-btn" onclick="toggleNotificationDropdown()" aria-label="Notifications">
             <i class="fa-solid fa-bell text-primary"></i>
@@ -143,7 +193,11 @@
           <i class="fa-solid fa-shield-halved text-warning"></i>
         </button>
 
-        <button type="button" class="icon-circle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Theme" title="تبديل المظهر">
+        <button type="button" class="icon-circle-btn" id="headerSettingsBtn" style="display: none;" onclick="showSection(null, 'settingsSection', document.getElementById('nav-settingsSection'))" aria-label="Settings" title="الإعدادات والتخصيص">
+          <i class="fa-solid fa-sliders text-primary"></i>
+        </button>
+
+        <button type="button" class="icon-circle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Theme" title="تبديل المظهر (نهاري / ليلي / تلقائي)">
           <i class="fa-solid fa-moon" id="themeIcon"></i>
         </button>
 
@@ -167,10 +221,12 @@
             <i class="fa-solid fa-sparkles text-info" aria-hidden="true"></i>
             <span data-i18n="heroPill">Global Code and AI Academy • البرمجة والذكاء الاصطناعي</span>
           </div>
-          <h2 class="fw-bold mb-3" style="font-size: clamp(1.52rem, 3vw, 2.22rem);" data-i18n="heroTitle">ذاكر، طبّق الكود، واستعد للتفوق في البرمجة والذكاء الاصطناعي</h2>
-          <p class="mb-2 fw-semibold" data-i18n="heroSupervisor">Global Code and AI Academy • بيئة تعليمية متكاملة</p>
-          <p class="mb-4" style="max-width: 740px;" data-i18n="heroDesc">مساحة مذاكرة منظمة تجمع ملخصات المنهج، الشروحات المرئية، الاختبارات التفاعلية، ومحررات الأكواد المباشرة في مكان واحد.</p>
-          <button type="button" id="heroStartBtn" class="btn btn-light text-primary fw-bold px-4 py-2 rounded-pill shadow-sm" onclick="showAuthModal('register')" data-i18n="heroCta">ابدأ رحلتك الآن</button>
+          <h2 class="fw-bold mb-3" style="font-size: clamp(1.52rem, 3vw, 2.22rem);" data-i18n="heroTitle">ذاكر، طبّق الكود، وتفوّق في البرمجة والذكاء الاصطناعي</h2>
+          <p class="mb-4" style="max-width: 720px;" data-i18n="heroDesc">مذكرات المنهج، شروحات الفيديو، الاختبارات التفاعلية، ومعمل الأكواد الحي — كلها في منصة واحدة سريعة ومصممة على ذوقك.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" id="heroStartBtn" class="btn btn-light text-primary fw-bold px-4 py-2 rounded-pill shadow-sm" onclick="showAuthModal('register')" data-i18n="heroCta">ابدأ رحلتك الآن</button>
+            <button type="button" id="heroSettingsBtn" class="btn btn-outline-light fw-bold px-4 py-2 rounded-pill" style="display: none;" onclick="showSection(null, 'settingsSection', document.getElementById('nav-settingsSection'))"><i class="fa-solid fa-sliders me-1"></i> خصّص المنصة</button>
+          </div>
         </div>
 
         <div class="bento-hub">
@@ -194,65 +250,141 @@
 
         <div id="guestFeaturesSection" class="surface-card">
           <div class="text-center mb-4">
-            <h4 class="fw-bold text-primary mb-2" data-i18n="benefitsTitle">ماذا ستستفيد داخل المنصة؟</h4>
-            <p class="m-0 small" data-i18n="benefitsSub">سجل حسابك وفعّله لتصل إلى جميع الأدوات التفاعلية</p>
+            <h4 class="fw-bold text-primary mb-2" data-i18n="benefitsTitle">مزايا المنصة</h4>
+            <p class="m-0 small text-secondary" data-i18n="benefitsSub">كل أدوات المذاكرة والتطبيق العملي في مكان واحد</p>
           </div>
-          <div class="row g-4 align-items-stretch">
-            <div class="col-md-3 col-sm-6">
+          <div class="row g-3 align-items-stretch">
+            <div class="col-md-4 col-sm-6">
               <div class="sub-tile h-100 text-center">
                 <div class="brand-mark mx-auto mb-3"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i></div>
-                <h6 class="fw-bold mb-2" data-i18n="featEditorsTitle">محررات أكواد حية</h6>
-                <p class="small m-0" data-i18n="featEditorsDesc">اكتب ونفذ أكواد HTML و CSS و JavaScript و Python مباشرة.</p>
+                <h6 class="fw-bold mb-2" data-i18n="featEditorsTitle">معمل أكواد حي وآمن</h6>
+                <p class="small m-0" data-i18n="featEditorsDesc">جرّب HTML و CSS و JavaScript و Python وشاهد النتيجة لحظياً.</p>
               </div>
             </div>
-            <div class="col-md-3 col-sm-6">
+            <div class="col-md-4 col-sm-6">
               <div class="sub-tile h-100 text-center">
                 <div class="brand-mark mx-auto mb-3" style="background: linear-gradient(135deg, #e11d48, #d97706);"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
-                <h6 class="fw-bold mb-2" data-i18n="featBooksTitle">مذكرات وكتب شاملة</h6>
-                <p class="small m-0" data-i18n="featBooksDesc">ملخصات ومراجع منظمة حسب الصف الدراسي.</p>
+                <h6 class="fw-bold mb-2" data-i18n="featBooksTitle">مذكرات مرتبة حسب صفك</h6>
+                <p class="small m-0" data-i18n="featBooksDesc">ملخصات مركزة وكتب مراجعة محدثة لكل صف دراسي.</p>
               </div>
             </div>
-            <div class="col-md-3 col-sm-6">
+            <div class="col-md-4 col-sm-6">
               <div class="sub-tile h-100 text-center">
                 <div class="brand-mark mx-auto mb-3" style="background: linear-gradient(135deg, #0891b2, #2563eb);"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
-                <h6 class="fw-bold mb-2" data-i18n="featVideosTitle">شروحات فيديو</h6>
-                <p class="small m-0" data-i18n="featVideosDesc">دروس مرئية واضحة لتثبيت المفاهيم البرمجية.</p>
+                <h6 class="fw-bold mb-2" data-i18n="featVideosTitle">شروحات فيديو واضحة</h6>
+                <p class="small m-0" data-i18n="featVideosDesc">دروس عملية خطوة بخطوة لتثبيت الفهم قبل الامتحان.</p>
               </div>
             </div>
-            <div class="col-md-3 col-sm-6">
+            <div class="col-md-4 col-sm-6">
+              <div class="sub-tile h-100 text-center">
+                <div class="brand-mark mx-auto mb-3" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);"><i class="fa-solid fa-file-pen" aria-hidden="true"></i></div>
+                <h6 class="fw-bold mb-2" data-i18n="featExamsTitle">اختبارات وتقييم فوري</h6>
+                <p class="small m-0" data-i18n="featExamsDesc">تدرّب على الأسئلة واعرف مستواك ونقاط قوتك فوراً.</p>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
               <div class="sub-tile h-100 text-center">
                 <div class="brand-mark mx-auto mb-3" style="background: linear-gradient(135deg, #059669, #0d9488);"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
-                <h6 class="fw-bold mb-2" data-i18n="featForumTitle">منتدى تفاعلي</h6>
-                <p class="small m-0" data-i18n="featForumDesc">اسأل وتناقش مع زملائك والمعلمين في أي وقت.</p>
+                <h6 class="fw-bold mb-2" data-i18n="featForumTitle">منتدى ونقاش مباشر</h6>
+                <p class="small m-0" data-i18n="featForumDesc">اسأل وتناقش مع زملائك والمعلمين بخصوصية وأمان.</p>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+              <div class="sub-tile h-100 text-center">
+                <div class="brand-mark mx-auto mb-3" style="background: linear-gradient(135deg, #d97706, #ea580c);"><i class="fa-solid fa-sliders" aria-hidden="true"></i></div>
+                <h6 class="fw-bold mb-2" data-i18n="featCustomTitle">واجهة على ذوقك بالكامل</h6>
+                <p class="small m-0" data-i18n="featCustomDesc">غيّر الألوان والخطوط والحواف وكثافة المحتوى من صفحة الإعدادات.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="surface-card">
-          <h5 class="fw-bold mb-4 text-primary" data-i18n="newsSectionTitle"><i class="fa-solid fa-bullhorn"></i> أحدث الإشعارات والأخبار التعليمية</h5>
-          <div id="homeNotificationsContainer" class="d-flex flex-column gap-3">
-            <p class="m-0" data-i18n="loadingNews">جاري تحميل الإشعارات...</p>
-          </div>
-        </div>
-
-        <!-- Vertical Honor Roll Strip -->
-        <div class="surface-card">
-          <h4 class="fw-bold mb-4 text-warning" data-i18n="honorSectionTitle"><i class="fa-solid fa-trophy"></i> لوحة الطلاب المتميزين</h4>
-          <div class="honor-vertical-wrapper">
-            <div class="honor-strip-controls">
-              <small class="fw-bold text-secondary" id="honorCountLabel">0</small>
-              <div class="d-flex align-items-center gap-2">
-                <button type="button" class="honor-strip-nav-btn" onclick="scrollHonorStrip(-180)" aria-label="Scroll Up">
-                  <i class="fa-solid fa-chevron-up"></i>
-                </button>
-                <button type="button" class="honor-strip-nav-btn" onclick="scrollHonorStrip(180)" aria-label="Scroll Down">
-                  <i class="fa-solid fa-chevron-down"></i>
-                </button>
+        <div class="row g-4 align-items-stretch" id="homeBottomGrid">
+          <div class="col-lg-7">
+            <div class="surface-card h-100">
+              <h5 class="fw-bold mb-3 text-primary" data-i18n="newsSectionTitle"><i class="fa-solid fa-bullhorn"></i> أحدث الإشعارات والأخبار التعليمية</h5>
+              <div id="homeNotificationsContainer" class="d-flex flex-column gap-3">
+                <div class="skeleton-card"></div><div class="skeleton-card short"></div>
               </div>
             </div>
-            <div class="honor-vertical-track" id="homeHonorContainer">
-              <p class="text-center m-0 py-3" data-i18n="loadingHonor">جاري تحميل لوحة الشرف...</p>
+          </div>
+          <div class="col-lg-5">
+            <div class="surface-card h-100">
+              <h5 class="fw-bold mb-3 text-warning" data-i18n="honorSectionTitle"><i class="fa-solid fa-trophy"></i> لوحة الطلاب المتميزين</h5>
+              <div class="honor-vertical-wrapper">
+                <div class="honor-strip-controls">
+                  <small class="fw-bold text-secondary" id="honorCountLabel">0</small>
+                  <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="honor-strip-nav-btn" onclick="scrollHonorStrip(-180)" aria-label="Scroll Up">
+                      <i class="fa-solid fa-chevron-up"></i>
+                    </button>
+                    <button type="button" class="honor-strip-nav-btn" onclick="scrollHonorStrip(180)" aria-label="Scroll Down">
+                      <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="honor-vertical-track" id="homeHonorContainer">
+                  <p class="text-center m-0 py-3" data-i18n="loadingHonor">جاري تحميل لوحة الشرف...</p>
+                </div>
+              </div>
+
+              <!-- 12. MANAGE LIVE SCHEDULE -->
+              <div class="admin-tab-pane" id="manageScheduleTab" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold m-0 text-primary"><i class="fa-solid fa-calendar-days"></i> إدارة جدول الحصص المباشرة</h6>
+                    <small class="text-secondary">أضف أو عدّل مواعيد الحصص مع ربط مباشر بجدول <code>live_schedules</code> والعد التنازلي</small>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2" id="adminScheduleCountBadge">0 حصة</span>
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="showSection(null, 'scheduleSection', document.getElementById('nav-scheduleSection'))">
+                      <i class="fa-solid fa-eye me-1"></i> معاينة الجدول
+                    </button>
+                  </div>
+                </div>
+                <form onsubmit="addLiveSchedule(event)" id="adminScheduleForm" class="sub-tile p-3 mb-4">
+                  <input type="hidden" id="schedEditId" value="">
+                  <div class="row g-3">
+                    <div class="col-md-5">
+                      <label for="schedTitle" class="form-label small fw-bold mb-1">عنوان الحصة <span class="text-danger">*</span></label>
+                      <input type="text" id="schedTitle" class="form-control form-control-sm" placeholder="مثال: مراجعة بايثون والذكاء الاصطناعي" required>
+                    </div>
+                    <div class="col-md-3">
+                      <label for="schedGrade" class="form-label small fw-bold mb-1">الصف الدراسي <span class="text-danger">*</span></label>
+                      <select id="schedGrade" class="form-select form-select-sm" required>
+                        <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                        <option value="الصف الثاني الثانوي" selected>الصف الثاني الثانوي</option>
+                        <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label for="schedTrack" class="form-label small fw-bold mb-1">المسار (اختياري)</label>
+                      <select id="schedTrack" class="form-select form-select-sm">
+                        <option value="">عام لجميع المسارات</option>
+                        <option value="مسار الهندسة وعلوم الحاسب">مسار الهندسة وعلوم الحاسب</option>
+                        <option value="مسار الطب وعلوم الحياة">مسار الطب وعلوم الحياة</option>
+                        <option value="مسار الأدب والفنون">مسار الأدب والفنون</option>
+                        <option value="مسار إدارة الأعمال">مسار إدارة الأعمال</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label for="schedStartTime" class="form-label small fw-bold mb-1">تاريخ ووقت البدء <span class="text-danger">*</span></label>
+                      <input type="datetime-local" id="schedStartTime" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-5">
+                      <label for="schedMeetingUrl" class="form-label small fw-bold mb-1">رابط الحصة (Zoom / Meet)</label>
+                      <input type="url" id="schedMeetingUrl" class="form-control form-control-sm" placeholder="https://meet.google.com/...">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                      <button type="submit" id="schedSubmitBtn" class="btn btn-academy-primary btn-sm w-100 fw-bold rounded-pill">
+                        <i class="fa-solid fa-plus me-1"></i> إضافة حصة
+                      </button>
+                      <button type="button" id="schedCancelEditBtn" class="btn btn-outline-secondary btn-sm rounded-pill px-3" style="display: none;" onclick="cancelEditLiveSchedule()">إلغاء</button>
+                    </div>
+                  </div>
+                </form>
+                <div id="adminScheduleList" class="d-flex flex-column gap-2"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -262,16 +394,26 @@
       <section id="booksSection" style="display: none;">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
           <h4 class="fw-bold m-0" data-i18n="booksTitle"><i class="fa-solid fa-book-open text-danger"></i> مكتبة المذكرات والكتب</h4>
-          <input type="search" id="bookSearch" class="form-control" style="max-width: 300px;" placeholder="بحث عن كتاب أو مرحلة..." aria-label="Search books" oninput="filterBooks()">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <input type="search" id="bookSearch" class="form-control" style="max-width: 240px;" placeholder="بحث عن كتاب أو مرحلة..." aria-label="Search books" oninput="filterBooks()">
+            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="openStudyNotesModal()"><i class="fa-solid fa-note-sticky"></i> ملاحظاتي</button>
+            <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold" onclick="toggleStudyFocusMode()"><i class="fa-solid fa-expand"></i> وضع التركيز</button>
+          </div>
         </div>
         <div class="row g-4 align-items-stretch" id="booksContainer"></div>
       </section>
 
       <!-- VIDEOS SECTION -->
       <section id="videosSection" style="display: none;">
-        <h4 class="fw-bold m-0" data-i18n="videosTitle"><i class="fa-solid fa-video text-info"></i> الفيديوهات التعليمية والشروحات</h4>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h4 class="fw-bold m-0" data-i18n="videosTitle"><i class="fa-solid fa-video text-info"></i> الفيديوهات التعليمية والشروحات</h4>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="openStudyNotesModal()"><i class="fa-solid fa-note-sticky"></i> ملاحظاتي</button>
+            <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-bold" onclick="toggleStudyFocusMode()"><i class="fa-solid fa-expand"></i> وضع التركيز</button>
+          </div>
+        </div>
         <div class="row g-4 align-items-stretch" id="videosContainer">
-          <div class="col-12 text-center" data-i18n="loadingVideos">جاري تحميل الفيديوهات...</div>
+          <div class="col-md-4"><div class="skeleton-card tall"></div></div><div class="col-md-4"><div class="skeleton-card tall"></div></div><div class="col-md-4"><div class="skeleton-card tall"></div></div>
         </div>
       </section>
 
@@ -377,6 +519,25 @@
         </div>
       </section>
 
+      <!-- LIVE SCHEDULE SECTION -->
+      <section id="scheduleSection" style="display: none;">
+        <div class="surface-card">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <div>
+              <h4 class="fw-bold m-0 text-primary"><i class="fa-solid fa-calendar-days"></i> جدول الحصص المباشرة</h4>
+              <small class="text-secondary">تابع مواعيد الحصص القادمة والعد التنازلي المباشر لكل صف ومسار</small>
+            </div>
+            <select id="scheduleGradeFilter" class="form-select form-select-sm" style="width: auto;" onchange="renderLiveSchedules()">
+              <option value="">كل الصفوف</option>
+              <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+              <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+              <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+            </select>
+          </div>
+          <div class="row g-3" id="liveSchedulesContainer"></div>
+        </div>
+      </section>
+
       <!-- FORUM SECTION -->
       <section id="forumSection" style="display: none;">
         <div class="surface-card">
@@ -388,15 +549,66 @@
             </span>
           </div>
 
-          <div class="chat-box mb-4" id="chatContainer" aria-live="polite"></div>
+                    <div class="forum-rooms-bar" id="forumRoomsBar" role="tablist" aria-label="غرف النقاش">
+            <button type="button" class="forum-room-pill active" onclick="switchForumRoom('all', this)">الغرفة العامة</button>
+            <button type="button" class="forum-room-pill" onclick="switchForumRoom('الصف الأول الثانوي', this)">أولى ثانوي</button>
+            <button type="button" class="forum-room-pill" onclick="switchForumRoom('الصف الثاني الثانوي', this)">تانية ثانوي</button>
+            <button type="button" class="forum-room-pill" onclick="switchForumRoom('الصف الثالث الثانوي', this)">تالتة ثانوي</button>
+            <button type="button" class="forum-room-pill" onclick="switchForumRoom('مسار الطب وعلوم الحياة', this)">مسار الطب</button>
+            <button type="button" class="forum-room-pill" onclick="switchForumRoom('مسار الهندسة وعلوم الحاسب', this)">مسار الهندسة</button>
+            <button type="button" class="forum-room-pill" onclick="switchForumRoom('مسار الأدب والفنون', this)">مسار الأدب</button>
+            <button type="button" class="forum-room-pill" onclick="switchForumRoom('مسار إدارة الأعمال', this)">إدارة الأعمال</button>
+          </div>
+
+          <div id="chatPinnedBanner" class="chat-pinned-banner">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid fa-thumbtack text-warning"></i>
+              <span class="fw-bold small" id="chatPinnedText"></span>
+            </div>
+            <button type="button" class="btn btn-link btn-sm text-secondary p-0" id="chatUnpinBtn" style="display:none;" onclick="unpinChatMessage()"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="chat-box mb-3" id="chatContainer" aria-live="polite"></div>
+          <div id="chatReplyPreviewBar" class="chat-reply-preview-bar">
+            <div class="text-truncate">
+              <i class="fa-solid fa-reply text-primary me-1"></i>
+              <strong id="chatReplySender"></strong>: <span id="chatReplySnippet" class="text-secondary"></span>
+            </div>
+            <button type="button" class="btn-close" style="font-size:0.65rem;" onclick="clearChatReply()" aria-label="Cancel Reply"></button>
+          </div>
+
+          <div id="chatVoiceStatus" class="chat-voice-status">
+            <i class="fa-solid fa-microphone-lines"></i>
+            <span>جاري التسجيل الصوتي...</span>
+            <span id="chatVoiceTimer">00:00</span>
+            <button type="button" class="btn btn-sm btn-danger rounded-pill px-2 py-0" onclick="stopAndSendVoice()">إيقاف وإرسال</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0" onclick="cancelVoiceRecording()">إلغاء</button>
+          </div>
 
           <div class="chat-input-wrapper">
             <input type="file" id="chatImageInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;" onchange="handleImageUpload(event)">
-            <button type="button" class="chat-action-btn" onclick="document.getElementById('chatImageInput').click()" aria-label="Attach Image">
-              <i class="fa-solid fa-image"></i>
-            </button>
+            <input type="file" id="chatCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleImageUpload(event)">
+
+            <div class="chat-plus-wrap">
+              <button type="button" class="chat-action-btn" id="chatPlusBtn" onclick="toggleChatAttachPopover(event)" aria-label="إضافة مرفق" title="إضافة صورة أو كاميرا">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+              <div class="chat-attach-popover" id="chatAttachPopover">
+                <button type="button" class="chat-attach-opt" onclick="triggerChatAttach('gallery')">
+                  <i class="fa-solid fa-images text-primary"></i>
+                  <span>اختيار صورة من الجهاز</span>
+                </button>
+                <button type="button" class="chat-attach-opt" onclick="triggerChatAttach('camera')">
+                  <i class="fa-solid fa-camera text-success"></i>
+                  <span>التقاط صورة بالكاميرا</span>
+                </button>
+              </div>
+            </div>
 
             <input type="text" id="chatInput" class="form-control" maxlength="800" placeholder="اكتب رسالتك للمجموعة هنا..." autocomplete="off" onkeypress="if(event.key==='Enter') sendChatMessage()">
+
+            <button type="button" class="chat-voice-btn" id="chatVoiceBtn" onclick="toggleVoiceRecording()" aria-label="رسالة صوتية" title="تسجيل رسالة صوتية">
+              <i class="fa-solid fa-microphone"></i>
+            </button>
 
             <button type="button" class="chat-send-btn" onclick="sendChatMessage()">
               <span data-i18n="sendBtn">إرسال</span>
@@ -423,6 +635,23 @@
             </div>
           </div>
 
+          <!-- SAVED CODE PROJECTS BAR -->
+          <div class="code-projects-bar">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="fw-bold small text-primary"><i class="fa-solid fa-folder-open"></i> مشاريعي المحفوظة:</span>
+                <select id="savedProjectsSelect" class="form-select form-select-sm" style="width: auto; min-width: 190px;" onchange="loadSelectedCodeProject()">
+                  <option value="">-- اختر مشروعاً محفوظاً --</option>
+                </select>
+              </div>
+              <div class="d-flex gap-2 flex-wrap">
+                <input type="text" id="newProjectNameInput" class="form-control form-control-sm" style="width: 170px;" placeholder="اسم المشروع...">
+                <button type="button" class="btn btn-academy-primary btn-sm rounded-pill px-3" onclick="saveCurrentCodeProject()"><i class="fa-solid fa-floppy-disk"></i> حفظ المشروع</button>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-2" onclick="deleteSelectedCodeProject()" title="حذف المشروع المحدد"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+
           <!-- HTML ONLY -->
           <div id="studioModeHtml" class="studio-mode-pane">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -430,9 +659,12 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="insertTemplate('html', 'card')"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="tplCard">قالب بطاقة</span></button>
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="insertTemplate('html', 'form')"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="tplForm">قالب نموذج</span></button>
               </div>
-              <button type="button" class="btn btn-academy-primary btn-sm px-4 rounded-pill" onclick="runHtmlOnlyCode()">
-                <i class="fa-solid fa-play"></i> <span data-i18n="runHtmlBtn">معاينة HTML</span>
-              </button>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="downloadEditorCode('htmlOnlyInput', 'index.html')" title="تنزيل الملف"><i class="fa-solid fa-download"></i></button>
+                <button type="button" class="btn btn-academy-primary btn-sm px-4 rounded-pill" onclick="runHtmlOnlyCode()">
+                  <i class="fa-solid fa-play"></i> <span data-i18n="runHtmlBtn">معاينة HTML</span>
+                </button>
+              </div>
             </div>
             <div class="row g-4 align-items-start">
               <div class="col-md-6">
@@ -550,7 +782,10 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="insertTemplate('js', 'loop')"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="tplLoop">حلقة تكرار</span></button>
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="insertTemplate('js', 'func')"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="tplFunc">دالة حسابية</span></button>
               </div>
-              <button type="button" class="btn btn-academy-primary btn-sm px-4 rounded-pill" onclick="runJsCode()"><i class="fa-solid fa-play"></i> <span data-i18n="runJsBtn">تنفيذ JS</span></button>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="downloadEditorCode('jsCodeInput', 'script.js')" title="تنزيل الملف"><i class="fa-solid fa-download"></i></button>
+                <button type="button" class="btn btn-academy-primary btn-sm px-4 rounded-pill" onclick="runJsCode()"><i class="fa-solid fa-play"></i> <span data-i18n="runJsBtn">تنفيذ JS</span></button>
+              </div>
             </div>
             <div class="editor-wrapper mb-4">
               <div class="editor-topbar">
@@ -575,7 +810,10 @@
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="insertTemplate('python', 'hello')"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="tplPyHello">طباعة نص</span></button>
                 <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="insertTemplate('python', 'math')"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="tplPyMath">متغيرات وحساب</span></button>
               </div>
-              <button type="button" class="btn btn-warning text-dark fw-bold btn-sm px-4 rounded-pill" onclick="runPythonCode()"><i class="fa-solid fa-play"></i> <span data-i18n="runPyBtn">تشغيل الكود</span></button>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="downloadEditorCode('pythonCodeInput', 'main.py')" title="تنزيل الملف"><i class="fa-solid fa-download"></i></button>
+                <button type="button" class="btn btn-warning text-dark fw-bold btn-sm px-4 rounded-pill" onclick="runPythonCode()"><i class="fa-solid fa-play"></i> <span data-i18n="runPyBtn">تشغيل الكود</span></button>
+              </div>
             </div>
             <div class="editor-wrapper mb-4">
               <div class="editor-topbar">
@@ -601,15 +839,22 @@
             <div class="profile-identity-row">
               <div class="profile-avatar-wrapper">
                 <img id="profileAvatarPreview" src="https://ui-avatars.com/api/?name=User&background=3b49df&color=fff" class="profile-avatar-img" alt="Avatar">
-                <label for="profileAvatarInput" class="avatar-upload-badge" aria-label="Upload Avatar">
+                <label for="profileAvatarInput" class="avatar-upload-badge" aria-label="Upload Avatar" title="تغيير الصورة الشخصية">
                   <i class="fa-solid fa-camera fa-xs"></i>
                 </label>
                 <input type="file" id="profileAvatarInput" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleProfileAvatarChange(event)">
               </div>
               <div>
-                <h4 class="fw-bold m-0 mb-1" data-i18n="profileTitle">إعدادات الملف الشخصي</h4>
-                <small class="d-block" data-i18n="profileSub">بياناتك الشخصية، كروت التقييم الخاصة بك، وتفاصيل جهازك</small>
+                <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                  <h4 class="fw-bold m-0" id="profDisplayName" data-i18n="profileTitle">إعدادات الملف الشخصي</h4>
+                  <span id="profRoleBadge" class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold">طالب</span>
+                </div>
+                <small class="d-block text-secondary mb-2" id="profAcademicSummary" data-i18n="profileSub">بياناتك الشخصية، كروت التقييم الخاصة بك، وتفاصيل جهازك</small>
                 <div class="profile-meta-chips">
+                  <span class="profile-meta-chip">
+                    <i class="fa-solid fa-graduation-cap text-warning" aria-hidden="true"></i>
+                    <strong id="profAcademicBadge">-</strong>
+                  </span>
                   <span class="profile-meta-chip">
                     <i class="fa-solid fa-calendar-check text-primary" aria-hidden="true"></i>
                     <span data-i18n="joinDateLabel">تاريخ الانضمام</span>:
@@ -623,7 +868,10 @@
                 </div>
               </div>
             </div>
-            <button type="button" class="btn btn-outline-danger btn-sm px-4 py-2 rounded-pill fw-bold" onclick="logout()" data-i18n="logoutBtn">تسجيل الخروج</button>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2 rounded-pill fw-bold" onclick="showSection(null, 'settingsSection', document.getElementById('nav-settingsSection'))"><i class="fa-solid fa-sliders me-1"></i> <span data-i18n="navSettings">الإعدادات والتخصيص</span></button>
+              <button type="button" class="btn btn-outline-danger btn-sm px-4 py-2 rounded-pill fw-bold" onclick="logout()" data-i18n="logoutBtn">تسجيل الخروج</button>
+            </div>
           </div>
 
           <div id="studentEvaluationCards" class="surface-card">
@@ -659,37 +907,265 @@
             </div>
           </div>
 
-          <div class="surface-card">
+          <div class="surface-card" id="studentBadgesCard">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <h6 class="fw-bold text-warning m-0"><i class="fa-solid fa-medal"></i> أوسمة التفوق والشهادة الرقمية</h6>
+              <button type="button" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold text-dark" onclick="openDigitalCertificate()">
+                <i class="fa-solid fa-certificate"></i> عرض / طباعة شهادة التقدير
+              </button>
+            </div>
+            <div class="row g-3" id="profileBadgesGrid"></div>
+          </div>
+
+          <div class="surface-card profile-edit-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <h6 class="fw-bold m-0 text-primary"><i class="fa-solid fa-user-pen me-1"></i> تعديل بيانات الحساب والمسار الدراسي</h6>
+              <small class="text-secondary">جميع التعديلات تُحفظ وتُزامن تلقائياً عبر أجهزتك</small>
+            </div>
             <div id="profileFormFeedback" class="form-feedback-banner mb-4" role="status"></div>
             <form onsubmit="updateProfile(event)" autocomplete="off">
-              <div class="row g-4 align-items-start">
+              <div class="profile-form-group-label"><i class="fa-solid fa-id-card text-primary"></i> البيانات الأساسية</div>
+              <div class="row g-3 align-items-start mb-4">
                 <div class="col-md-6">
-                  <label for="profName" class="form-label fw-semibold" data-i18n="fieldRealName">الاسم الحقيقي</label>
+                  <label for="profName" class="form-label fw-semibold" data-i18n="fieldRealName">الاسم الكامل (الرباعي)</label>
                   <input type="text" id="profName" class="form-control" required>
                 </div>
                 <div class="col-md-6">
                   <label for="profUsername" class="form-label fw-semibold" data-i18n="fieldUsername">اسم المستخدم</label>
-                  <input type="text" id="profUsername" class="form-control">
+                  <input type="text" id="profUsername" class="form-control" placeholder="مثال: ahmed_coder">
                 </div>
+              </div>
+
+              <div id="profAcademicGroup">
+                <div class="profile-form-group-label"><i class="fa-solid fa-graduation-cap text-warning"></i> البيانات الدراسية والمسار</div>
+                <div class="row g-3 align-items-start mb-4">
+                  <div class="col-md-4" id="profGradeWrap">
+                    <label for="profGrade" class="form-label fw-semibold" data-i18n="fieldGrade">الصف الدراسي</label>
+                    <select id="profGrade" class="form-select" onchange="toggleProfileGradeSelect()">
+                      <option value="الصف الأول الثانوي" data-i18n="grade1">الصف الأول الثانوي</option>
+                      <option value="الصف الثاني الثانوي" data-i18n="grade2">الصف الثاني الثانوي</option>
+                      <option value="الصف الثالث الثانوي" data-i18n="grade3">الصف الثالث الثانوي</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4" id="profSystemGroup" style="display: none;">
+                    <label for="profSystem" class="form-label fw-semibold">النظام التعليمي</label>
+                    <select id="profSystem" class="form-select">
+                      <option value="ثانوية عامة">ثانوية عامة</option>
+                      <option value="نظام البكالوريا المصرية">نظام البكالوريا المصرية</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4" id="profTrackGroup" style="display: none;">
+                    <label for="profTrack" class="form-label fw-semibold">المسار الدراسي</label>
+                    <select id="profTrack" class="form-select">
+                      <option value="مسار الطب وعلوم الحياة">مسار الطب وعلوم الحياة</option>
+                      <option value="مسار الهندسة وعلوم الحاسب">مسار الهندسة وعلوم الحاسب</option>
+                      <option value="مسار الأدب والفنون">مسار الأدب والفنون</option>
+                      <option value="مسار إدارة الأعمال">مسار إدارة الأعمال</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-form-group-label"><i class="fa-solid fa-shield-halved text-success"></i> بيانات التواصل والأمان</div>
+              <div class="row g-3 align-items-start">
                 <div class="col-md-6">
                   <label for="profPhone" class="form-label fw-semibold" data-i18n="fieldPhone">رقم الهاتف</label>
                   <input type="tel" id="profPhone" class="form-control" required>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-6" id="profParentPhoneGroup">
                   <label for="profParentPhone" class="form-label fw-semibold" data-i18n="fieldParentPhone">رقم ولي الأمر</label>
                   <input type="tel" id="profParentPhone" class="form-control">
                 </div>
                 <div class="col-md-6">
-                  <label for="profOptionalEmail" class="form-label fw-semibold" data-i18n="fieldOptEmail">البريد الإلكتروني للحصص الأونلاين (اختياري)</label>
-                  <input type="email" id="profOptionalEmail" class="form-control">
+                  <label for="profOptionalEmail" class="form-label fw-semibold" data-i18n="fieldOptEmail">البريد الإلكتروني للحصص الأونلاين</label>
+                  <input type="email" id="profOptionalEmail" class="form-control" placeholder="name@example.com">
                 </div>
                 <div class="col-md-6">
-                  <label for="profPass" class="form-label fw-semibold" data-i18n="fieldNewPass">كلمة المرور الجديدة</label>
-                  <input type="password" id="profPass" class="form-control" minlength="6">
+                  <label for="profPass" class="form-label fw-semibold" data-i18n="fieldNewPass">كلمة المرور الجديدة (اتركه فارغاً للإبقاء)</label>
+                  <input type="password" id="profPass" class="form-control" minlength="6" placeholder="••••••••">
                 </div>
               </div>
-              <button type="submit" class="btn btn-academy-primary w-100 py-2 mt-4" data-i18n="saveChangesBtn">حفظ التعديلات</button>
+              <button type="submit" class="btn btn-academy-primary w-100 py-2 mt-4 fw-bold rounded-pill" data-i18n="saveChangesBtn">حفظ التعديلات</button>
             </form>
+          </div>
+
+        </div>
+      </section>
+
+
+      <!-- STANDALONE SETTINGS SECTION -->
+      <section id="settingsSection" style="display: none;">
+        <div class="surface-card" id="appearanceSettingsCard">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+              <h4 class="fw-bold text-primary m-0"><i class="fa-solid fa-sliders"></i> <span data-i18n="settingsTitle">الإعدادات وتخصيص المنصة</span></h4>
+              <small class="text-secondary" data-i18n="settingsSub">تحكم في كل تفاصيل الشكل والمظهر وتنظيم المنصة على ذوقك مع معاينة فورية</small>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="startGuidedTour(true)">
+                <i class="fa-solid fa-route"></i> دليل الاستخدام
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="resetAppearancePreferences()">
+                <i class="fa-solid fa-rotate-left"></i> استعادة الافتراضي
+              </button>
+            </div>
+          </div>
+          <div id="appearanceFormFeedback" class="form-feedback-banner mb-3" role="status"></div>
+
+          <div class="row g-4 align-items-start">
+            <div class="col-lg-7">
+              <!-- Group 1: Presets & Theme Mode -->
+              <div class="settings-group-box">
+                <div class="settings-group-title"><i class="fa-solid fa-wand-magic-sparkles"></i> 1. القوالب الجاهزة ووضع الإضاءة</div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="applyQuickPreset('classic')">كلاسيكي أزرق</button>
+                  <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="applyQuickPreset('emerald')">زمردي هادئ</button>
+                  <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" onclick="applyQuickPreset('midnight')">ليلي فخم</button>
+                  <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3" onclick="applyQuickPreset('warm')">دافئ مريح</button>
+                </div>
+                <label class="form-label fw-semibold small">وضع الإضاءة</label>
+                <div class="btn-group w-100" role="group" aria-label="Theme Mode">
+                  <input type="radio" class="btn-check" name="prefThemeMode" id="prefThemeLight" value="light" onchange="previewAppearanceChange()">
+                  <label class="btn btn-outline-primary btn-sm" for="prefThemeLight"><i class="fa-solid fa-sun"></i> نهاري</label>
+                  <input type="radio" class="btn-check" name="prefThemeMode" id="prefThemeDark" value="dark" onchange="previewAppearanceChange()">
+                  <label class="btn btn-outline-primary btn-sm" for="prefThemeDark"><i class="fa-solid fa-moon"></i> ليلي</label>
+                  <input type="radio" class="btn-check" name="prefThemeMode" id="prefThemeAuto" value="auto" onchange="previewAppearanceChange()" checked>
+                  <label class="btn btn-outline-primary btn-sm" for="prefThemeAuto"><i class="fa-solid fa-circle-half-stroke"></i> تلقائي</label>
+                </div>
+              </div>
+
+              <!-- Group 2: Colors & Typography -->
+              <div class="settings-group-box">
+                <div class="settings-group-title"><i class="fa-solid fa-palette"></i> 2. الألوان والخطوط</div>
+                <div class="row g-3 mb-3">
+                  <div class="col-sm-8">
+                    <label class="form-label fw-semibold small">اللون الأساسي للمنصة</label>
+                    <div class="color-swatch-row">
+                      <button type="button" class="color-swatch-btn active" data-color="#3b49df" style="background:#3b49df;" onclick="selectAccentPreset('#3b49df', this)" aria-label="Indigo"></button>
+                      <button type="button" class="color-swatch-btn" data-color="#059669" style="background:#059669;" onclick="selectAccentPreset('#059669', this)" aria-label="Emerald"></button>
+                      <button type="button" class="color-swatch-btn" data-color="#0891b2" style="background:#0891b2;" onclick="selectAccentPreset('#0891b2', this)" aria-label="Cyan"></button>
+                      <button type="button" class="color-swatch-btn" data-color="#7c3aed" style="background:#7c3aed;" onclick="selectAccentPreset('#7c3aed', this)" aria-label="Violet"></button>
+                      <button type="button" class="color-swatch-btn" data-color="#d97706" style="background:#d97706;" onclick="selectAccentPreset('#d97706', this)" aria-label="Amber"></button>
+                      <button type="button" class="color-swatch-btn" data-color="#e11d48" style="background:#e11d48;" onclick="selectAccentPreset('#e11d48', this)" aria-label="Rose"></button>
+                      <input type="color" id="prefAccentColor" class="form-control form-control-color" value="#3b49df" oninput="previewAppearanceChange()" title="لون أساسي مخصص">
+                    </div>
+                  </div>
+                  <div class="col-sm-4">
+                    <label for="prefSecondaryColor" class="form-label fw-semibold small">اللون الثانوي</label>
+                    <input type="color" id="prefSecondaryColor" class="form-control form-control-color w-100" value="#0891b2" oninput="previewAppearanceChange()" title="لون ثانوي مخصص">
+                  </div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label for="prefFontFamily" class="form-label fw-semibold small">نوع الخط</label>
+                    <select id="prefFontFamily" class="form-select" onchange="previewAppearanceChange()">
+                      <option value="cairo">Cairo (افتراضي)</option>
+                      <option value="tajawal">Tajawal</option>
+                      <option value="ibm">IBM Plex Sans Arabic</option>
+                      <option value="jakarta">Plus Jakarta Sans</option>
+                      <option value="system">خط النظام</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="prefFontScale" class="form-label fw-semibold small">حجم الخط العام</label>
+                    <select id="prefFontScale" class="form-select" onchange="previewAppearanceChange()">
+                      <option value="small">صغير</option>
+                      <option value="medium" selected>متوسط (افتراضي)</option>
+                      <option value="large">كبير ومريح</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group 3: Borders, Cards, Density & Motion -->
+              <div class="settings-group-box">
+                <div class="settings-group-title"><i class="fa-solid fa-shapes"></i> 3. شكل الحواف والبطاقات والكثافة</div>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label for="prefRadiusStyle" class="form-label fw-semibold small">شكل الحواف (الزوايا)</label>
+                    <select id="prefRadiusStyle" class="form-select" onchange="previewAppearanceChange()">
+                      <option value="sharp">حادة (Sharp)</option>
+                      <option value="rounded" selected>ناعمة (افتراضي)</option>
+                      <option value="pill">دائرية جداً (Pill)</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="prefCardStyle" class="form-label fw-semibold small">نمط البطاقات والظلال</label>
+                    <select id="prefCardStyle" class="form-select" onchange="previewAppearanceChange()">
+                      <option value="elevated" selected>ظلال بارزة (افتراضي)</option>
+                      <option value="flat">مسطح بحدود واضحة</option>
+                      <option value="glass">زجاجي شفاف (Glass)</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="prefDensity" class="form-label fw-semibold small">كثافة المحتوى</label>
+                    <select id="prefDensity" class="form-select" onchange="previewAppearanceChange()">
+                      <option value="compact">مضغوط (Compact)</option>
+                      <option value="comfortable" selected>متوازن (افتراضي)</option>
+                      <option value="spacious">مريح وواسع (Spacious)</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="prefMotionMode" class="form-label fw-semibold small">الحركة والتأثيرات</label>
+                    <select id="prefMotionMode" class="form-select" onchange="previewAppearanceChange()">
+                      <option value="normal" selected>مفعلة بسلاسة</option>
+                      <option value="reduced">هادئة بدون حركة</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group 4: Platform Organization -->
+              <div class="settings-group-box mb-0">
+                <div class="settings-group-title"><i class="fa-solid fa-table-cells-large"></i> 4. تنظيم وترتيب المنصة</div>
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label for="prefBentoStyle" class="form-label fw-semibold small" data-i18n="bentoStyleLabel">تنظيم الاختصارات السريعة</label>
+                    <select id="prefBentoStyle" class="form-select" onchange="previewAppearanceChange()">
+                      <option value="grid" selected>شبكة رباعية (افتراضي)</option>
+                      <option value="wide">بطاقات عريضة (2×2)</option>
+                      <option value="list">قائمة أفقية مرتبة</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="prefHomeOrder" class="form-label fw-semibold small" data-i18n="homeOrderLabel">ترتيب الصفحة الرئيسية</label>
+                    <select id="prefHomeOrder" class="form-select" onchange="previewAppearanceChange()">
+                      <option value="news-first" selected>الإشعارات أولاً ثم المتميزين</option>
+                      <option value="honor-first">المتميزين أولاً ثم الإشعارات</option>
+                    </select>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="form-check form-switch mt-2">
+                      <input class="form-check-input" type="checkbox" id="prefSoundNotifs" onchange="previewAppearanceChange()" checked>
+                      <label class="form-check-label small fw-semibold" for="prefSoundNotifs">تشغيل صوت خفيف للتنبيهات</label>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <button type="button" class="btn btn-outline-info btn-sm rounded-pill w-100 fw-bold mt-1" onclick="requestBrowserNotificationsPermission()">
+                      <i class="fa-solid fa-bell"></i> تفعيل إشعارات المتصفح
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-5 settings-sticky-preview">
+              <div class="settings-live-preview" id="settingsLivePreview">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge rounded-pill" style="background: var(--accent-primary); color:#fff;">معاينة فورية</span>
+                  <small id="previewMetaLabel" class="text-secondary fw-semibold">Cairo • متوازن</small>
+                </div>
+                <h6 class="fw-bold mb-1">Global Code and AI Academy</h6>
+                <p class="small text-secondary mb-3">كل تغيير في الألوان أو الحواف أو الخطوط أو الترتيب ينعكس هنا وفي المنصة فوراً.</p>
+                <div class="d-flex gap-2 flex-wrap">
+                  <button type="button" class="preview-btn-sample" onclick="return false;">زر أساسي</button>
+                  <button type="button" class="preview-btn-secondary" onclick="return false;">زر ثانوي</button>
+                </div>
+              </div>
+              <button type="button" class="btn btn-academy-primary w-100 py-2 mt-3" onclick="saveAppearancePreferences()">
+                <i class="fa-solid fa-floppy-disk"></i> حفظ التفضيلات في البروفايل
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -708,7 +1184,7 @@
               </div>
               <div>
                 <h4 class="fw-bold m-0 mb-1" data-i18n="adminDashTitle"><i class="fa-solid fa-chart-pie text-warning"></i> لوحة تحكم الأدمن</h4>
-                <small id="adminWelcomeLabel">Admin</small>
+                <small id="adminWelcomeLabel">Admin</small> <span id="adminRoleBadge" class="badge bg-warning text-dark rounded-pill ms-1"></span>
               </div>
             </div>
             <button type="button" class="btn btn-outline-danger btn-sm px-4 py-2 fw-bold rounded-pill" onclick="adminLogout()" data-i18n="adminLogoutBtn">خروج الأدمن</button>
@@ -716,27 +1192,39 @@
 
           <div class="row g-3 align-items-stretch">
             <div class="col-md-3 col-6">
-              <div class="sub-tile border-start border-4 border-warning h-100">
-                <small class="fw-bold" data-i18n="statPending">الطلبات المعلقة</small>
-                <h2 id="pendingCount" class="fw-bold text-warning m-0 mt-2">0</h2>
+              <div class="sub-tile admin-stat-card border-start border-4 border-warning h-100 d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="fw-bold text-secondary" data-i18n="statPending">الطلبات المعلقة</small>
+                  <h2 id="pendingCount" class="fw-bold text-warning m-0 mt-1">0</h2>
+                </div>
+                <span class="admin-stat-icon bg-warning-subtle text-warning"><i class="fa-solid fa-user-clock"></i></span>
               </div>
             </div>
             <div class="col-md-3 col-6">
-              <div class="sub-tile border-start border-4 border-danger h-100">
-                <small class="fw-bold" data-i18n="statLocked">الحسابات الموقوفة</small>
-                <h2 id="lockedCount" class="fw-bold text-danger m-0 mt-2">0</h2>
+              <div class="sub-tile admin-stat-card border-start border-4 border-danger h-100 d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="fw-bold text-secondary" data-i18n="statLocked">الحسابات الموقوفة</small>
+                  <h2 id="lockedCount" class="fw-bold text-danger m-0 mt-1">0</h2>
+                </div>
+                <span class="admin-stat-icon bg-danger-subtle text-danger"><i class="fa-solid fa-user-lock"></i></span>
               </div>
             </div>
             <div class="col-md-3 col-6">
-              <div class="sub-tile border-start border-4 border-primary h-100">
-                <small class="fw-bold" data-i18n="statApproved">الأعضاء المفعلين</small>
-                <h2 id="studentsCount" class="fw-bold text-primary m-0 mt-2">0</h2>
+              <div class="sub-tile admin-stat-card border-start border-4 border-primary h-100 d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="fw-bold text-secondary" data-i18n="statApproved">الأعضاء المفعلين</small>
+                  <h2 id="studentsCount" class="fw-bold text-primary m-0 mt-1">0</h2>
+                </div>
+                <span class="admin-stat-icon bg-primary-subtle text-primary"><i class="fa-solid fa-users"></i></span>
               </div>
             </div>
             <div class="col-md-3 col-6">
-              <div class="sub-tile border-start border-4 border-success h-100">
-                <small class="fw-bold" data-i18n="statLogs">السجلات</small>
-                <h2 id="logsCount" class="fw-bold text-success m-0 mt-2">0</h2>
+              <div class="sub-tile admin-stat-card border-start border-4 border-success h-100 d-flex justify-content-between align-items-center">
+                <div>
+                  <small class="fw-bold text-secondary" data-i18n="statLogs">السجلات</small>
+                  <h2 id="logsCount" class="fw-bold text-success m-0 mt-1">0</h2>
+                </div>
+                <span class="admin-stat-icon bg-success-subtle text-success"><i class="fa-solid fa-clock-rotate-left"></i></span>
               </div>
             </div>
           </div>
@@ -747,14 +1235,15 @@
               <a href="#" class="admin-nav-link active" onclick="switchAdminTab(event, 'pendingTab', this)"><i class="fa-solid fa-user-clock text-warning" aria-hidden="true"></i><span data-i18n="tabPending">طلبات الانضمام</span></a>
               <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'lockedAccountsTab', this)"><i class="fa-solid fa-user-lock text-danger" aria-hidden="true"></i><span data-i18n="tabLocked">الحسابات الموقوفة وطلبات الفك</span></a>
               <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'studentsTab', this)"><i class="fa-solid fa-users text-primary" aria-hidden="true"></i><span data-i18n="tabMembers">الطلاب وفريق العمل</span></a>
-              <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'manageContactStaffTab', this)"><i class="fa-solid fa-headset text-info" aria-hidden="true"></i><span data-i18n="tabContactStaff">فريق الدعم والمعلمين</span></a>
-              <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'logsTab', this)"><i class="fa-solid fa-clock-rotate-left text-success" aria-hidden="true"></i><span data-i18n="tabLogs">السجلات</span></a>
+              <a href="#" class="admin-nav-link" data-admin-only="true" onclick="switchAdminTab(event, 'manageContactStaffTab', this)"><i class="fa-solid fa-headset text-info" aria-hidden="true"></i><span data-i18n="tabContactStaff">فريق الدعم والمعلمين</span></a>
+              <a href="#" class="admin-nav-link" data-admin-only="true" onclick="switchAdminTab(event, 'logsTab', this)"><i class="fa-solid fa-clock-rotate-left text-success" aria-hidden="true"></i><span data-i18n="tabLogs">السجلات</span></a>
               <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'manageNewsTab', this)"><i class="fa-solid fa-bullhorn text-danger" aria-hidden="true"></i><span data-i18n="tabNews">الإشعارات</span></a>
               <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'manageHonorTab', this)"><i class="fa-solid fa-award text-warning" aria-hidden="true"></i><span data-i18n="tabHonor">المتميزين</span></a>
               <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'manageBooksTab', this)"><i class="fa-solid fa-book text-danger" aria-hidden="true"></i><span data-i18n="tabBooks">المذكرات</span></a>
               <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'manageVideosTab', this)"><i class="fa-solid fa-video text-info" aria-hidden="true"></i><span data-i18n="tabVideos">الفيديوهات</span></a>
               <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'managePlatformsTab', this)"><i class="fa-solid fa-globe text-primary" aria-hidden="true"></i><span data-i18n="tabPlatforms">المنصات</span></a>
               <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'manageExamsTab', this)"><i class="fa-solid fa-file-pen text-success" aria-hidden="true"></i><span data-i18n="tabExams">الامتحانات</span></a>
+              <a href="#" class="admin-nav-link" onclick="switchAdminTab(event, 'manageScheduleTab', this)"><i class="fa-solid fa-calendar-days text-primary" aria-hidden="true"></i><span>جدول الحصص</span></a>
             </nav>
 
             <div class="admin-content-area surface-card">
@@ -849,7 +1338,35 @@
 
               <!-- 3. STUDENTS & STAFF -->
               <div class="admin-tab-pane" id="studentsTab" style="display: none;">
-                <h6 class="fw-bold mb-4 text-primary" data-i18n="approvedListTitle">الطلاب وفريق العمل المفعلون</h6>
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <h6 class="fw-bold m-0 text-primary" data-i18n="approvedListTitle">الطلاب وفريق العمل المفعلون</h6>
+                  <div class="d-flex gap-2 flex-wrap" id="adminExportBar">
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="exportAdminReportCSV('students')"><i class="fa-solid fa-file-excel"></i> تصدير الأعضاء CSV</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="exportAdminReportCSV('logs')"><i class="fa-solid fa-download"></i> تصدير السجلات CSV</button>
+                  </div>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-md-5">
+                    <input type="search" id="adminStudentSearch" class="form-control form-control-sm" placeholder="بحث بالاسم أو اسم المستخدم..." oninput="loadAdminDashboard()">
+                  </div>
+                  <div class="col-md-4">
+                    <select id="adminStudentGradeFilter" class="form-select form-select-sm" onchange="loadAdminDashboard()">
+                      <option value="">كل الصفوف</option>
+                      <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                      <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                      <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <select id="adminStudentTrackFilter" class="form-select form-select-sm" onchange="loadAdminDashboard()">
+                      <option value="">كل المسارات</option>
+                      <option value="الطب">الطب وعلوم الحياة</option>
+                      <option value="الهندسة">الهندسة وعلوم الحاسب</option>
+                      <option value="الأدب">الأدب والفنون</option>
+                      <option value="إدارة الأعمال">إدارة الأعمال</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="admin-sub-accordion">
                   <div class="admin-group-card">
                     <button type="button" class="admin-group-trigger" onclick="toggleAdminGroup('grpAppStudents', 'chevAppStudents')" aria-expanded="false">
@@ -1220,9 +1737,9 @@
         <i class="fa-solid fa-chalkboard-user text-primary"></i>
         <span data-i18n="contactTeacher">تواصل مع المعلم</span>
       </button>
-      <button type="button" class="floating-support-item w-100 text-start" onclick="toggleFloatingSupport(); showSection(null, 'examsSection', document.getElementById('nav-examsSection'))">
-        <i class="fa-solid fa-circle-question text-warning"></i>
-        <span data-i18n="quickQuiz">تدريب سريع</span>
+      <button type="button" class="floating-support-item w-100 text-start" onclick="toggleFloatingSupport(); startGuidedTour(true)">
+        <i class="fa-solid fa-route text-warning"></i>
+        <span data-i18n="guidedTourBtn">دليل الاستخدام</span>
       </button>
     </div>
     <button type="button" class="floating-support-btn" onclick="toggleFloatingSupport()" aria-label="Quick Help & Support">
@@ -1350,53 +1867,164 @@
             </div>
           </form>
 
-          <form id="registerForm" onsubmit="handleRegister(event)" style="display: none;" autocomplete="off">
-            <div class="mb-3">
-              <label for="regName" class="form-label" data-i18n="fieldRealName">الاسم الحقيقي</label>
-              <input type="text" id="regName" class="form-control" required>
+          <form id="registerForm" onsubmit="handleRegister(event)" style="display: none;" autocomplete="off" novalidate>
+            <div class="reg-stepper" aria-label="خطوات التسجيل">
+              <div class="reg-step-pill active" id="regStepIndicator1">1. الاسم</div>
+              <div class="reg-step-pill" id="regStepIndicator2">2. المسار</div>
+              <div class="reg-step-pill" id="regStepIndicator3">3. التواصل</div>
+              <div class="reg-step-pill" id="regStepIndicator4">4. الأمان</div>
             </div>
-            <div class="mb-3">
-              <label for="regUsername" class="form-label" data-i18n="fieldUsernameOpt">اسم المستخدم المستعار (اختياري)</label>
-              <input type="text" id="regUsername" class="form-control">
+
+            <!-- STEP 1: 4-PART NAME + USERNAME -->
+            <div class="reg-step-pane" id="regStep1">
+              <div class="mb-3">
+                <label class="form-label" data-i18n="fieldRealName">الاسم الرباعي <span class="text-danger">*</span></label>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <input type="text" id="regFirstName" class="form-control form-control-sm" placeholder="الاسم الأول" aria-label="الاسم الأول" minlength="2" required>
+                  </div>
+                  <div class="col-6">
+                    <input type="text" id="regSecondName" class="form-control form-control-sm" placeholder="الاسم الثاني" aria-label="الاسم الثاني" minlength="2" required>
+                  </div>
+                  <div class="col-6">
+                    <input type="text" id="regThirdName" class="form-control form-control-sm" placeholder="الاسم الثالث" aria-label="الاسم الثالث" minlength="2" required>
+                  </div>
+                  <div class="col-6">
+                    <input type="text" id="regFourthName" class="form-control form-control-sm" placeholder="الاسم الرابع" aria-label="الاسم الرابع" minlength="2" required>
+                  </div>
+                </div>
+              </div>
+              <div class="mb-4">
+                <label for="regUsername" class="form-label" data-i18n="fieldUsernameOpt">اسم المستخدم المستعار (اختياري)</label>
+                <input type="text" id="regUsername" class="form-control">
+              </div>
+              <button type="button" class="btn btn-academy-primary w-100 py-2 fw-bold" onclick="nextRegisterStep(2)">
+                التالي <i class="fa-solid fa-arrow-left ms-1"></i>
+              </button>
             </div>
-            <div class="mb-3">
-              <label for="regRole" class="form-label" data-i18n="fieldRole">الصفة</label>
-              <select id="regRole" class="form-select" onchange="toggleGradeSelect()">
-                <option value="student" data-i18n="roleStudent">طالب</option>
-                <option value="teacher" data-i18n="roleTeacher">معلم</option>
-              </select>
+
+            <!-- STEP 2: ROLE & GRADE -->
+            <div class="reg-step-pane" id="regStep2" style="display: none;">
+              <div class="mb-3">
+                <label for="regRole" class="form-label" data-i18n="fieldRole">الصفة <span class="text-danger">*</span></label>
+                <select id="regRole" class="form-select" onchange="toggleGradeSelect()" required>
+                  <option value="student" data-i18n="roleStudent">طالب</option>
+                  <option value="teacher" data-i18n="roleTeacher">معلم</option>
+                </select>
+              </div>
+              <div class="mb-3" id="gradeGroup">
+                <label for="regGrade" class="form-label" data-i18n="fieldGrade">الصف الدراسي <span class="text-danger">*</span></label>
+                <select id="regGrade" class="form-select" onchange="toggleGradeSelect()" required>
+                  <option value="الصف الأول الثانوي" data-i18n="grade1">الصف الأول الثانوي</option>
+                  <option value="الصف الثاني الثانوي" selected data-i18n="grade2">الصف الثاني الثانوي</option>
+                  <option value="الصف الثالث الثانوي" data-i18n="grade3">الصف الثالث الثانوي</option>
+                </select>
+              </div>
+              <div class="mb-3" id="systemGroup">
+                <label for="regSystem" class="form-label">النظام التعليمي <span class="text-danger">*</span></label>
+                <select id="regSystem" class="form-select" required>
+                  <option value="ثانوية عامة" selected>ثانوية عامة</option>
+                  <option value="نظام البكالوريا المصرية">نظام البكالوريا المصرية</option>
+                </select>
+              </div>
+              <div class="mb-4" id="trackGroup">
+                <label for="regTrack" class="form-label">المسار الدراسي <span class="text-danger">*</span></label>
+                <select id="regTrack" class="form-select" required>
+                  <option value="مسار الطب وعلوم الحياة">مسار الطب وعلوم الحياة</option>
+                  <option value="مسار الهندسة وعلوم الحاسب" selected>مسار الهندسة وعلوم الحاسب</option>
+                  <option value="مسار الأدب والفنون">مسار الأدب والفنون</option>
+                  <option value="مسار إدارة الأعمال">مسار إدارة الأعمال</option>
+                </select>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary w-50 py-2 fw-bold" onclick="prevRegisterStep(1)">السابق</button>
+                <button type="button" class="btn btn-academy-primary w-50 py-2 fw-bold" onclick="nextRegisterStep(3)">التالي</button>
+              </div>
             </div>
-            <div class="mb-3" id="gradeGroup">
-              <label for="regGrade" class="form-label" data-i18n="fieldGrade">الصف الدراسي</label>
-              <select id="regGrade" class="form-select">
-                <option value="الصف الأول الثانوي" data-i18n="grade1">الصف الأول الثانوي</option>
-                <option value="الصف الثاني الثانوي" selected data-i18n="grade2">الصف الثاني الثانوي</option>
-                <option value="الصف الثالث الثانوي" data-i18n="grade3">الصف الثالث الثانوي</option>
-              </select>
+
+            <!-- STEP 3: PHONE & EMAIL -->
+            <div class="reg-step-pane" id="regStep3" style="display: none;">
+              <div class="mb-3">
+                <label for="regPhone" class="form-label" data-i18n="fieldPhone">رقم الهاتف <span class="text-danger">*</span></label>
+                <input type="tel" id="regPhone" class="form-control" placeholder="01xxxxxxxxx" required>
+              </div>
+              <div class="mb-3" id="parentPhoneGroup">
+                <label for="regParentPhone" class="form-label" data-i18n="fieldParentPhone">رقم ولي الأمر <span class="text-danger">*</span></label>
+                <input type="tel" id="regParentPhone" class="form-control" placeholder="01xxxxxxxxx" required>
+              </div>
+              <div class="mb-4">
+                <label for="regEmail" class="form-label">البريد الإلكتروني <span class="text-danger">*</span></label>
+                <input type="email" id="regEmail" class="form-control" placeholder="name@example.com" required oninput="validateRegisterEmailLive()">
+                <small id="regEmailFeedback" class="d-block mt-1"></small>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary w-50 py-2 fw-bold" onclick="prevRegisterStep(2)">السابق</button>
+                <button type="button" class="btn btn-academy-primary w-50 py-2 fw-bold" onclick="nextRegisterStep(4)">التالي</button>
+              </div>
             </div>
-            <div class="mb-3">
-              <label for="regPhone" class="form-label" data-i18n="fieldPhone">رقم الهاتف</label>
-              <input type="tel" id="regPhone" class="form-control" required>
+
+            <!-- STEP 4: PASSWORD & SUBMIT -->
+            <div class="reg-step-pane" id="regStep4" style="display: none;">
+              <div class="mb-3">
+                <label for="regPass" class="form-label" data-i18n="fieldPass">كلمة المرور <span class="text-danger">*</span></label>
+                <input type="password" id="regPass" class="form-control" minlength="6" required>
+              </div>
+              <div class="mb-4">
+                <label for="regPassConfirm" class="form-label" data-i18n="fieldPassConfirm">تأكيد كلمة المرور <span class="text-danger">*</span></label>
+                <input type="password" id="regPassConfirm" class="form-control" minlength="6" required>
+              </div>
+              <div class="d-flex gap-2 mb-3">
+                <button type="button" class="btn btn-outline-secondary w-50 py-2 fw-bold" onclick="prevRegisterStep(3)">السابق</button>
+                <button type="submit" class="btn btn-success w-50 py-2 fw-bold" data-i18n="registerBtn">إنشاء حساب جديد</button>
+              </div>
             </div>
-            <div class="mb-3" id="parentPhoneGroup">
-              <label for="regParentPhone" class="form-label" data-i18n="fieldParentPhone">رقم ولي الأمر</label>
-              <input type="tel" id="regParentPhone" class="form-control">
-            </div>
-            <div class="mb-3">
-              <label for="regPass" class="form-label" data-i18n="fieldPass">كلمة المرور</label>
-              <input type="password" id="regPass" class="form-control" minlength="6" required>
-            </div>
-            <div class="mb-4">
-              <label for="regPassConfirm" class="form-label" data-i18n="fieldPassConfirm">تأكيد كلمة المرور</label>
-              <input type="password" id="regPassConfirm" class="form-control" minlength="6" required>
-            </div>
-            <button type="submit" class="btn btn-success w-100 py-2 fw-bold mb-3" data-i18n="registerBtn">إنشاء حساب جديد</button>
+
             <div class="text-center mt-3 pt-3 border-top">
               <small data-i18n="haveAccount">لديك حساب بالفعل؟</small>
               <a href="#" class="text-primary text-decoration-none fw-bold ms-1" onclick="showAuthModal('login', event)" data-i18n="loginBtn">تسجيل الدخول</a>
             </div>
           </form>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SITE EDIT MODAL (Custom In-App Editor) -->
+  <div class="modal fade" id="siteEditModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background: var(--bg-surface); border-radius: var(--radius-xl);">
+        <div class="modal-header border-bottom-0">
+          <h6 class="modal-title fw-bold m-0 text-primary" id="siteEditModalTitle"><i class="fa-solid fa-pen-to-square"></i> تعديل البيانات</h6>
+          <button type="button" class="modal-close-x" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="siteEditForm" onsubmit="handleSiteEditSubmit(event)" autocomplete="off">
+          <div class="modal-body p-4 pt-2">
+            <div class="mb-3" id="siteEditPrimaryGroup">
+              <label for="siteEditPrimaryInput" class="form-label fw-semibold" id="siteEditPrimaryLabel">العنوان</label>
+              <input type="text" id="siteEditPrimaryInput" class="form-control" maxlength="200">
+            </div>
+            <div class="mb-3" id="siteEditSecondaryGroup" style="display: none;">
+              <label for="siteEditSecondaryInput" class="form-label fw-semibold" id="siteEditSecondaryLabel">التفاصيل</label>
+              <textarea id="siteEditSecondaryInput" class="form-control" rows="3" maxlength="1500"></textarea>
+            </div>
+            <div class="mb-3" id="siteEditUrlGroup" style="display: none;">
+              <label for="siteEditUrlInput" class="form-label fw-semibold" id="siteEditUrlLabel">الرابط</label>
+              <input type="url" id="siteEditUrlInput" class="form-control" dir="ltr" placeholder="https://...">
+            </div>
+            <div class="mb-3" id="siteEditGradeGroup" style="display: none;">
+              <label for="siteEditGradeInput" class="form-label fw-semibold">الصف الدراسي</label>
+              <select id="siteEditGradeInput" class="form-select">
+                <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
+                <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
+                <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+              </select>
+            </div>
+            <div class="d-flex gap-2 justify-content-end mt-4">
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">إلغاء</button>
+              <button type="submit" class="btn btn-academy-primary rounded-pill px-4 fw-bold"><i class="fa-solid fa-check"></i> حفظ التعديل</button>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -1438,6 +2066,135 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="env.js"></script>
   <script src="script.js"></script>
+
+  <!-- GUIDED TOUR WELCOME MODAL -->
+  <div class="modal fade" id="tourWelcomeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content" style="background: var(--bg-surface); border-radius: var(--radius-xl);">
+        <div class="modal-body p-4 text-center">
+          <div class="brand-mark mx-auto mb-3"><i class="fa-solid fa-compass"></i></div>
+          <h6 class="fw-bold mb-2" data-i18n="tourWelcomeTitle">أهلاً بك في المنصة!</h6>
+          <p class="small text-secondary mb-4" data-i18n="tourWelcomeDesc">هل تحب أن نأخذك في جولة سريعة بالأسهم للتعرف على كل أزرار وأقسام المنصة خطوة بخطوة؟</p>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary w-50 rounded-pill fw-bold" onclick="skipGuidedTour()" data-i18n="tourSkipBtn">تخطي</button>
+            <button type="button" class="btn btn-academy-primary w-50 rounded-pill fw-bold" onclick="startGuidedTour(true)" data-i18n="tourStartBtn">ابدأ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDED TOUR BACKDROP & SPOTLIGHT POPOVER -->
+  <div id="tourBackdrop" class="tour-backdrop" onclick="endGuidedTour()"></div>
+  <div id="tourSpotlightBox" class="tour-spotlight-box"></div>
+  <div id="tourTooltipCard" class="tour-tooltip-card" role="dialog" aria-modal="true" aria-live="polite">
+    <div id="tourArrowPointer" class="tour-arrow-pointer top"></div>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1" id="tourStepCounter">1 / 14</span>
+      <button type="button" class="btn btn-link btn-sm text-secondary text-decoration-none p-0 fw-bold" onclick="skipGuidedTour()" id="tourSkipLink">تخطي</button>
+    </div>
+    <div class="tour-progress-track mb-2" aria-hidden="true">
+      <div class="tour-progress-fill" id="tourProgressFill"></div>
+    </div>
+    <h6 class="fw-bold mb-1" id="tourStepTitle"></h6>
+    <p class="small text-secondary mb-3" id="tourStepDesc"></p>
+    <div class="d-flex justify-content-between gap-2">
+      <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" id="tourPrevBtn" onclick="prevTourStep()">السابق</button>
+      <button type="button" class="btn btn-academy-primary btn-sm rounded-pill px-4 fw-bold" id="tourNextBtn" onclick="nextTourStep()">التالي</button>
+    </div>
+  </div>
+
+  <!-- IN-APP CAMERA MODAL (Requests Browser Camera Permission) -->
+  <div class="modal fade" id="inAppCameraModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background: var(--bg-surface); border-radius: var(--radius-xl);">
+        <div class="modal-header border-bottom-0">
+          <h6 class="modal-title fw-bold m-0 text-success"><i class="fa-solid fa-camera"></i> التقاط صورة بالكاميرا</h6>
+          <button type="button" class="modal-close-x" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body p-4 pt-2 text-center">
+          <video id="inAppCameraVideo" autoplay playsinline muted class="camera-video-preview mb-3"></video>
+          <canvas id="inAppCameraCanvas" style="display: none;"></canvas>
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-3 fw-bold" onclick="switchInAppCamera()">
+              <i class="fa-solid fa-rotate"></i> تبديل الكاميرا
+            </button>
+            <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="captureAndSendInAppPhoto()">
+              <i class="fa-solid fa-camera"></i> التقاط وإرسال
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDY NOTES MODAL -->
+  <div class="modal fade" id="studyNotesModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="background: var(--bg-surface); border-radius: var(--radius-xl);">
+        <div class="modal-header border-bottom-0">
+          <h6 class="modal-title fw-bold m-0 text-primary"><i class="fa-solid fa-note-sticky"></i> ملاحظاتي الشخصية للمذاكرة</h6>
+          <button type="button" class="modal-close-x" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body p-4 pt-2">
+          <textarea id="studyNotesTextarea" class="form-control mb-3" rows="7" placeholder="اكتب ملخصاتك أو ملاحظاتك السريعة هنا..."></textarea>
+          <button type="button" class="btn btn-academy-primary w-100 rounded-pill fw-bold" onclick="saveStudyNotes()">
+            <i class="fa-solid fa-floppy-disk"></i> حفظ الملاحظات
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIGITAL CERTIFICATE MODAL -->
+  <div class="modal fade" id="certificateModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="background: var(--bg-surface); border-radius: var(--radius-xl);">
+        <div class="modal-header border-bottom-0">
+          <h6 class="modal-title fw-bold m-0 text-warning"><i class="fa-solid fa-certificate"></i> شهادة تقدير رقمية</h6>
+          <button type="button" class="modal-close-x" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body p-4 pt-2">
+          <div id="certificatePrintableArea" class="cert-frame mb-3">
+            <div class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2 fw-bold">Global Code and AI Academy</div>
+            <h3 class="fw-bold text-primary mb-2">شهادة تقدير وتفوق</h3>
+            <p class="text-secondary mb-2">تُمنح هذه الشهادة بكل فخر إلى الطالب / الطالبة:</p>
+            <h2 class="fw-bold mb-2" id="certStudentName">-</h2>
+            <p class="fw-semibold text-info mb-3" id="certStudentMeta">-</p>
+            <p class="small text-secondary mb-3">تقديراً لالتزامه وتفوقه في مسار البرمجة والذكاء الاصطناعي والمشاركة الفعالة في المنصة.</p>
+            <div class="d-flex justify-content-around align-items-center pt-3 border-top small text-secondary">
+              <span>التاريخ: <strong id="certIssueDate">-</strong></span>
+              <span>إدارة Global Code &amp; AI Academy</span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">إغلاق</button>
+            <button type="button" class="btn btn-warning rounded-pill px-4 fw-bold text-dark" onclick="window.print()"><i class="fa-solid fa-print"></i> طباعة / حفظ PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACK TO TOP BUTTON -->
+  <button type="button" id="backToTopBtn" class="back-to-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="العودة للأعلى" title="العودة للأعلى">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- GLOBAL UNIFIED SEARCH MODAL (Ctrl+K) -->
+  <div class="modal fade" id="globalSearchModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="background: var(--bg-surface); border-radius: var(--radius-xl);">
+        <div class="modal-header border-bottom-0 pb-1">
+          <h6 class="modal-title fw-bold m-0 text-primary"><i class="fa-solid fa-magnifying-glass"></i> البحث الشامل في المنصة</h6>
+          <button type="button" class="modal-close-x" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body p-4 pt-2">
+          <input type="search" id="globalSearchInput" class="form-control form-control-lg mb-3" placeholder="ابحث عن كتاب، فيديو، منصة، اختبار، إشعار، أو حصة..." oninput="runGlobalSearch()">
+          <div id="globalSearchResults" class="d-flex flex-column gap-2" style="max-height: 360px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
-```
